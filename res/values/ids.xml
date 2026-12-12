@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <id name="header_ch" />
+    <id name="header_txt" />
+    <id name="footer2" />
+    <id name="button_choice" />
+    <id name="bodych" />
+    <id name="header" />
+    <id name="header_text" />
+    <id name="footer" />
+    <id name="button_about" />
+    <id name="button_launch" />
+    <id name="center" />
+    <id name="body" />
+    <id name="edit_cmdline" />
+    <id name="edit_env" />
+    <id name="edit_gamepath" />
+    <id name="button_gamedir" />
+    <id name="dirname" />
+    <id name="layout" />
+    <id name="image" />
+    <id name="title" />
+    <id name="text" />
+</resources>

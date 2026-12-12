@@ -1,0 +1,13 @@
+version: 3.0.3
+apkFileName: Portal2_Goldberg_gb0.apk
+usesFramework:
+  ids:
+  - 1
+sdkInfo:
+  minSdkVersion: 17
+  targetSdkVersion: 24
+versionInfo:
+  versionCode: 2
+  versionName: Beta v1.04
+resourcesInfo:
+  packageId: 127
