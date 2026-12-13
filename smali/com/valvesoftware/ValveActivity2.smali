@@ -414,26 +414,28 @@
 
     invoke-static {v9, p0}, Landroid/util/Log;->v(Ljava/lang/String;Ljava/lang/String;)I
 
-    # gb3: touch controls + perf + character/shadow fixes. Each token only injected if the
+    # gb4: fixes after user testing of gb3. Each token only injected if the
     # user's own argv doesn't already mention the name (user can always override).
     #
-    # --- touch buttons ---
-    # touch_removebutton noclip : remove the wall-clip (noclip) button entirely
-    # touch_setcommand tduck "+duck" : toggle-crouch -> HOLD crouch (the ';+duck' prefix made it a toggle)
-    # (+commands run after the touch panel ctor + its cfg exec, so these always win)
+    # --- touch buttons (unchanged from gb3, user-confirmed direction) ---
+    # touch_removebutton noclip : wall-clip button removed entirely
+    # touch_setcommand tduck +duck : toggle-crouch -> HOLD crouch
     #
-    # --- fps counter ---
-    # cl_showfps 1 : Source's small inbuilt counter ("%3i fps on %s", single line)
-    # net_graph 0 : gb2's netgraph readout off
+    # --- fps counter (gb3's cl_showfps 1 was barely visible) ---
+    # net_graph 1 : Source's inbuilt netgraph readout (fps + ping + graph) - gb2 proved visible
+    # net_graphproportionalfont 1 : proportional (larger) font - was 0/tiny in gb2
+    # net_graphpos 1 : right side of screen
+    # cl_showfps 0 : tiny single-line counter off
     #
-    # --- perf (fps drops) ---
-    # fps_max 60 + fps_max_menu 60 : keep 60fps cap from gb2
-    # r_dynamic 0 : disable dynamic lights - biggest Mali cost when several lights flash
-    # snd_mixahead 0.05 / engine_no_focus_sleep 0 : keep gb2 latency/focus fixes
+    # --- character model through portals (still invisible in gb3) ---
+    # r_portal_fastpath 0 : gb3 left the mobile fast path ON; it culls portal-view passes
+    #   (incl. the player 'ghost' draws) => your own model never appeared. Full portal
+    #   render path restored; costs some fps but is the direct fix for the invisible body.
+    # portal_ghosts_disable 0 + r_shadows 1 + r_shadowmaxrendered 32 + r_shadowfromworldlights 1 :
+    #   keep gb3 forces (ghosts on, shadows on)
     #
-    # --- character model + shadows ---
-    # portal_ghosts_disable 0 : force player 'ghosts' (your model seen through portals) ON
-    # r_shadows 1 + r_shadowmaxrendered 32 + r_shadowfromworldlights 1 : force shadows on
+    # --- perf (unchanged from gb3) ---
+    # fps_max 60 / fps_max_menu 60 / r_dynamic 0 / snd_mixahead 0.05 / engine_no_focus_sleep 0
     const-string p0, "touch_removebutton"
 
     invoke-virtual {v3, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
@@ -472,7 +474,7 @@
 
     if-nez p0, :cond_showfps
 
-    const-string p0, " +cl_showfps 1"
+    const-string p0, " +cl_showfps 0"
 
     invoke-virtual {v3, p0}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
 
@@ -487,7 +489,7 @@
 
     if-nez p0, :cond_netgraph
 
-    const-string p0, " +net_graph 0"
+    const-string p0, " +net_graph 1 +net_graphproportionalfont 1 +net_graphpos 1"
 
     invoke-virtual {v3, p0}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
 
@@ -539,6 +541,21 @@
     move-result-object v3
 
     :cond_ghosts
+    const-string p0, "r_portal_fastpath"
+
+    invoke-virtual {v3, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result p0
+
+    if-nez p0, :cond_fastpath
+
+    const-string p0, " +r_portal_fastpath 0"
+
+    invoke-virtual {v3, p0}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    :cond_fastpath
     const-string p0, "snd_mixahead"
 
     invoke-virtual {v3, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
