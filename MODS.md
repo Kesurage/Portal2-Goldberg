@@ -3,9 +3,25 @@
 One file is modified: `smali/com/valvesoftware/ValveActivity2.smali`, method
 `initNatives(Context, Intent)`. Everything else — manifest, resources, all native
 libraries, `assets/extras_dir.vpk` — is byte-identical (or resource-equivalent) to
+the stock source. `apktool.yml` tracks versionCode (now 7) / versionName `Beta v1.04-gb6`.
+
+## gb6 (current): gb5 + r_portalscissor 0
+
+`r_portalscissor` ships at **1** in this port (upstream ASW defaults it to 0). It gates a
+`SetScissorRect()` around portal-view draws **inside the fastpath** (PortalRender.cpp
+~line 1159). If the clip-space→viewport rect math is off on the mobile aspect ratio,
+everything drawn in the portal view — including the player ghost model — is scissored
+to a wrong rect and never reaches the screen. Setting it to 0 is the same safe
+"un-cull" class as gb5's levers: no render-path switch, so it cannot crash like gb4.
+
+```
+
+One file is modified: `smali/com/valvesoftware/ValveActivity2.smali`, method
+`initNatives(Context, Intent)`. Everything else — manifest, resources, all native
+libraries, `assets/extras_dir.vpk` — is byte-identical (or resource-equivalent) to
 the stock source. `apktool.yml` tracks versionCode (now 6) / versionName `Beta v1.04-gb5`.
 
-## gb5 (current): revert gb4's crash, safe portal-cull levers, readable counter
+## gb5 (previous): revert gb4's crash, safe portal-cull levers, readable counter
 
 ```
 +touch_removebutton noclip            (gb3) wall-clip touch button removed
@@ -27,6 +43,9 @@ the stock source. `apktool.yml` tracks versionCode (now 6) / versionName `Beta v
 +r_portal_use_complex_frustums 0     NEW: upstream help: "turn this off if you get odd visual
                                      bugs" — view-clip fix
 +r_portal_fastpath_max_ghost_recursion 4   NEW: deeper nested ghost draws (default 2)
++r_portalscissor 0                     NEW gb6: portal-view scissor rect off (ships at 1 here,
+                                       upstream ASW default 0); last safe cvar lever for
+                                       blank-portal-view symptom on mobile aspect ratios
 ```
 
 **Never ship `+r_portal_fastpath 0`.** gb4 did that and it crashed the game:
@@ -61,6 +80,7 @@ if (!argv.contains("r_PortalTestEnts"))       argv = argv.concat(" +r_PortalTest
 if (!argv.contains("r_portal_use_pvs_optimization")) argv = argv.concat(" +r_portal_use_pvs_optimization 0");
 if (!argv.contains("r_portal_use_complex_frustums")) argv = argv.concat(" +r_portal_use_complex_frustums 0");
 if (!argv.contains("r_portal_fastpath_max_ghost_recursion")) argv = argv.concat(" +r_portal_fastpath_max_ghost_recursion 4");
+if (!argv.contains("r_portalscissor"))                 argv = argv.concat(" +r_portalscissor 0");
 setArgs(argv);
 ```
 
@@ -72,8 +92,8 @@ LD_LIBRARY_PATH=<sdk>/lib64 zipalign -f -p 4 gb5-unsigned.apk gb5-aligned.apk
 apksigner sign --ks ggpg0-fs9.keystore ... gb5-aligned.apk
 ```
 
-Release APK: `Portal2_Goldberg_v1.04_gb5.apk`
-SHA-256 `9e3c217dc5ef89167ffed28d66b76b5a2e6fa781d56d8b59881a38853e37b83c`
+Release APK: `Portal2_Goldberg_v1.04_gb6.apk`
+SHA-256 `e1c0cd7559d04bbc6d1c7c9b4c0284be104eab04433d68d6c54cae46ce83933a`
 (size 42,692,544 bytes)
 
 ## History
@@ -85,5 +105,8 @@ SHA-256 `9e3c217dc5ef89167ffed28d66b76b5a2e6fa781d56d8b59881a38853e37b83c`
   r_dynamic 0, ghosts+shadows forced (superseded).
 - **gb4** — netgraph proportional counter + `r_portal_fastpath 0` → **crashed on
   device** (legacy stencil path); reverted.
-- **gb5** — current: netgraph proportional counter + the four safe portal-cull
-  levers above; fastpath untouched.
+- **gb5** — netgraph proportional counter + the four safe portal-cull levers; fastpath untouched.
+- **gb6** — current: gb5 + `+r_portalscissor 0`. If a model is still invisible after
+  gb6, the fix is native (ghost-creation distance gate in
+  `C_Prop_Portal::BuildPortalGhostRenderInfo`) — see
+  [Portal2-Goldberg-NativePort](https://github.com/Kesurage/Portal2-Goldberg-NativePort).

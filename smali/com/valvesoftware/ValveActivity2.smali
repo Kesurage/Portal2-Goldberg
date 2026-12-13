@@ -414,6 +414,19 @@
 
     invoke-static {v9, p0}, Landroid/util/Log;->v(Ljava/lang/String;Ljava/lang/String;)I
 
+    # gb6 = gb5 + r_portalscissor 0. Same safe 'un-cull' class as gb5's levers - no
+    # render-path switch, so it cannot crash like gb4's fastpath 0 did.
+    # r_portalscissor ships at 1 in this port (upstream ASW default is 0). It gates a
+    # SetScissorRect() around portal-view draws INSIDE the fastpath we keep ON
+    # (DrawPortalsUsingStencils, PortalRender.cpp ~line 1159). If the clip-space ->
+    # viewport rect math is off on the mobile aspect ratio, everything drawn in the
+    # portal view - including the player ghost model - is scissored to a wrong rect
+    # and never reaches the screen. Disabling costs only a little fill.
+    # Player-side gates (m_bReadyToDraw / ShouldDraw / Util_PIP_ShouldDrawPlayer) have
+    # no cvar levers left - scissor was the last one. If a model is still invisible
+    # after gb6, the fix is native (ghost-creation distance gate in
+    # C_Prop_Portal::BuildPortalGhostRenderInfo) - see the NativePort repo.
+    #
     # gb5: revert gb4's crash (r_portal_fastpath 0 forced the legacy DrawPortalsUsingStencils_Old
     # path, which this GLES port never exercises => crash). fastpath stays at its default 1.
     # Model fix now uses ONLY safe levers that stop portal-view culling of the player/ghost draws.
@@ -438,6 +451,8 @@
     #   get odd visual bugs" - fixes view-clip bugs (also the lever I suggested testing for gb4)
     # r_portal_fastpath_max_ghost_recursion 4 (from 2) : deeper nested ghost draws through
     #   portal-in-portal views
+    # r_portalscissor 0 (gb6) : portal-view scissor rect off - last safe cvar lever for the
+    #   blank-portal-view symptom on mobile aspect ratios
     # portal_ghosts_disable 0 + r_shadows 1 + r_shadowmaxrendered 32 + r_shadowfromworldlights 1
     #   (kept from gb3)
     #
@@ -638,7 +653,21 @@
     move-result-object v3
 
     :cond_ghostrec
-    new-instance p0, Ljava/lang/StringBuilder;
+    const-string p0, "r_portalscissor"
+
+    invoke-virtual {v3, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result p0
+
+    if-nez p0, :cond_scissor
+
+    const-string p0, " +r_portalscissor 0"
+
+    invoke-virtual {v3, p0}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    :cond_scissor
 
     const-string p1, "argv="
 
