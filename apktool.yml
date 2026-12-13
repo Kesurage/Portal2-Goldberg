@@ -7,7 +7,7 @@ sdkInfo:
   minSdkVersion: 17
   targetSdkVersion: 24
 versionInfo:
-  versionCode: 3
-  versionName: Beta v1.04-gb2
+  versionCode: 4
+  versionName: Beta v1.04-gb3
 resourcesInfo:
   packageId: 127

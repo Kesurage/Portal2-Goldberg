@@ -414,17 +414,56 @@
 
     invoke-static {v9, p0}, Landroid/util/Log;->v(Ljava/lang/String;Ljava/lang/String;)I
 
-    # gb2: performance + small right-side fps readout. Each token only injected if the
-    # user's own argv doesn't already mention the cvar (user can always override).
-    # cl_showfps 0             : off (gb1's big top-left counter is hardcoded there, too big)
-    # net_graph 1              : small fps/ms readout instead (engine netgraph text line)
-    # net_graphpos 1           : right side of the screen (2=center, 0=left)
-    # net_graphproportionalfont 0 : tiny fixed-width font, not the big proportional one
-    # fps_max 60 / _menu 60    : raise frame cap (old config capped it to 30 per engine.log)
-    # snd_mixahead 0.05        : halve audio mixahead latency (default 0.1)
-    # engine_no_focus_sleep 0  : don't throttle to ~10fps when Android blips focus on touch
-    # (mat_queue_mode intentionally NOT forced: -1 resolves to the port's tuned default;
-    #  forcing 2 on Mali GL risks artifacts)
+    # gb3: touch controls + perf + character/shadow fixes. Each token only injected if the
+    # user's own argv doesn't already mention the name (user can always override).
+    #
+    # --- touch buttons ---
+    # touch_removebutton noclip : remove the wall-clip (noclip) button entirely
+    # touch_setcommand tduck "+duck" : toggle-crouch -> HOLD crouch (the ';+duck' prefix made it a toggle)
+    # (+commands run after the touch panel ctor + its cfg exec, so these always win)
+    #
+    # --- fps counter ---
+    # cl_showfps 1 : Source's small inbuilt counter ("%3i fps on %s", single line)
+    # net_graph 0 : gb2's netgraph readout off
+    #
+    # --- perf (fps drops) ---
+    # fps_max 60 + fps_max_menu 60 : keep 60fps cap from gb2
+    # r_dynamic 0 : disable dynamic lights - biggest Mali cost when several lights flash
+    # snd_mixahead 0.05 / engine_no_focus_sleep 0 : keep gb2 latency/focus fixes
+    #
+    # --- character model + shadows ---
+    # portal_ghosts_disable 0 : force player 'ghosts' (your model seen through portals) ON
+    # r_shadows 1 + r_shadowmaxrendered 32 + r_shadowfromworldlights 1 : force shadows on
+    const-string p0, "touch_removebutton"
+
+    invoke-virtual {v3, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result p0
+
+    if-nez p0, :cond_touchnoclip
+
+    const-string p0, " +touch_removebutton noclip"
+
+    invoke-virtual {v3, p0}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    :cond_touchnoclip
+    const-string p0, "touch_setcommand"
+
+    invoke-virtual {v3, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result p0
+
+    if-nez p0, :cond_touchtduck
+
+    const-string p0, " +touch_setcommand tduck +duck"
+
+    invoke-virtual {v3, p0}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    :cond_touchtduck
     const-string p0, "cl_showfps"
 
     invoke-virtual {v3, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
@@ -433,7 +472,7 @@
 
     if-nez p0, :cond_showfps
 
-    const-string p0, " +cl_showfps 0"
+    const-string p0, " +cl_showfps 1"
 
     invoke-virtual {v3, p0}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
 
@@ -448,7 +487,7 @@
 
     if-nez p0, :cond_netgraph
 
-    const-string p0, " +net_graph 1 +net_graphpos 1 +net_graphproportionalfont 0"
+    const-string p0, " +net_graph 0"
 
     invoke-virtual {v3, p0}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
 
@@ -470,6 +509,36 @@
     move-result-object v3
 
     :cond_fpsmax
+    const-string p0, "r_dynamic"
+
+    invoke-virtual {v3, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result p0
+
+    if-nez p0, :cond_rdyn
+
+    const-string p0, " +r_dynamic 0"
+
+    invoke-virtual {v3, p0}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    :cond_rdyn
+    const-string p0, "portal_ghosts_disable"
+
+    invoke-virtual {v3, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result p0
+
+    if-nez p0, :cond_ghosts
+
+    const-string p0, " +portal_ghosts_disable 0 +r_shadows 1 +r_shadowmaxrendered 32 +r_shadowfromworldlights 1"
+
+    invoke-virtual {v3, p0}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    :cond_ghosts
     const-string p0, "snd_mixahead"
 
     invoke-virtual {v3, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
