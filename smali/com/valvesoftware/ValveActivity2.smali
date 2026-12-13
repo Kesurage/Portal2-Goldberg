@@ -414,8 +414,17 @@
 
     invoke-static {v9, p0}, Landroid/util/Log;->v(Ljava/lang/String;Ljava/lang/String;)I
 
-    # gb1: ensure on-screen FPS display is always on (unless user set it themselves).
-    # Only uses v3 (final argv) plus scratch p0; p0 is redefined after every merge.
+    # gb2: performance + small right-side fps readout. Each token only injected if the
+    # user's own argv doesn't already mention the cvar (user can always override).
+    # cl_showfps 0             : off (gb1's big top-left counter is hardcoded there, too big)
+    # net_graph 1              : small fps/ms readout instead (engine netgraph text line)
+    # net_graphpos 1           : right side of the screen (2=center, 0=left)
+    # net_graphproportionalfont 0 : tiny fixed-width font, not the big proportional one
+    # fps_max 60 / _menu 60    : raise frame cap (old config capped it to 30 per engine.log)
+    # snd_mixahead 0.05        : halve audio mixahead latency (default 0.1)
+    # engine_no_focus_sleep 0  : don't throttle to ~10fps when Android blips focus on touch
+    # (mat_queue_mode intentionally NOT forced: -1 resolves to the port's tuned default;
+    #  forcing 2 on Mali GL risks artifacts)
     const-string p0, "cl_showfps"
 
     invoke-virtual {v3, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
@@ -424,28 +433,73 @@
 
     if-nez p0, :cond_showfps
 
-    const-string p0, " +cl_showfps 2"
+    const-string p0, " +cl_showfps 0"
 
     invoke-virtual {v3, p0}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v3
 
     :cond_showfps
-    const-string p0, "host_speeds"
+    const-string p0, "net_graph"
 
     invoke-virtual {v3, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
 
     move-result p0
 
-    if-nez p0, :cond_hostspeeds
+    if-nez p0, :cond_netgraph
 
-    const-string p0, " +host_speeds 2"
+    const-string p0, " +net_graph 1 +net_graphpos 1 +net_graphproportionalfont 0"
 
     invoke-virtual {v3, p0}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v3
 
-    :cond_hostspeeds
+    :cond_netgraph
+    const-string p0, "fps_max"
+
+    invoke-virtual {v3, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result p0
+
+    if-nez p0, :cond_fpsmax
+
+    const-string p0, " +fps_max 60 +fps_max_menu 60"
+
+    invoke-virtual {v3, p0}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    :cond_fpsmax
+    const-string p0, "snd_mixahead"
+
+    invoke-virtual {v3, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result p0
+
+    if-nez p0, :cond_mixahead
+
+    const-string p0, " +snd_mixahead 0.05"
+
+    invoke-virtual {v3, p0}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    :cond_mixahead
+    const-string p0, "engine_no_focus_sleep"
+
+    invoke-virtual {v3, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result p0
+
+    if-nez p0, :cond_nofocus
+
+    const-string p0, " +engine_no_focus_sleep 0"
+
+    invoke-virtual {v3, p0}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    :cond_nofocus
     new-instance p0, Ljava/lang/StringBuilder;
 
     const-string p1, "argv="
