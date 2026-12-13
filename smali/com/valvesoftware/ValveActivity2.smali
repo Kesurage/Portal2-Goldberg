@@ -414,6 +414,19 @@
 
     invoke-static {v9, p0}, Landroid/util/Log;->v(Ljava/lang/String;Ljava/lang/String;)I
 
+    # gb7: CRITICAL FIX for gb6's launch crash. gb6's scissor edit accidentally
+    # consumed the 'new-instance p0, Ljava/lang/StringBuilder;' that used to sit
+    # after :cond_ghostrec. The dex then called StringBuilder;-><init> on p0 while
+    # it held a String - invalid dex. ART's verifier rejected initNatives at class
+    # load => VerifyError => "Game crashed" on launch. jadx flagged it (ERROR
+    # count 1) and it was wrongly dismissed as a decompiler quirk. gb7 restores
+    # the new-instance after :cond_scissor; new verification gates added to the
+    # build script so this class of bug can never ship again:
+    #   (1) check_dex_invariants.py - invoke-direct <init> in non-ctor methods
+    #       must be preceded by new-instance of the same type in the same BB.
+    #   (2) jadx must complete with zero errors.
+    # The +r_portalscissor 0 argv is unchanged from gb6 - it never actually ran
+    # on device (gb6 crashed before it could).
     # gb6 = gb5 + r_portalscissor 0. Same safe 'un-cull' class as gb5's levers - no
     # render-path switch, so it cannot crash like gb4's fastpath 0 did.
     # r_portalscissor ships at 1 in this port (upstream ASW default is 0). It gates a
@@ -668,6 +681,7 @@
     move-result-object v3
 
     :cond_scissor
+    new-instance p0, Ljava/lang/StringBuilder;
 
     const-string p1, "argv="
 

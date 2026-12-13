@@ -1,11 +1,41 @@
 # MODS — exact diff vs stock Portal 2: Goldberg (Beta v1.04)
 
+> **gb6 IS WITHDRAWN — it crashed on launch.** Root cause: the gb6 smali edit consumed
+> the `new-instance p0, Ljava/lang/StringBuilder;` line, so the dex invoked
+> `StringBuilder;-><init>` on p0 while it held a String → invalid dex → ART
+> **VerifyError at class load**. jadx reported it (errors: 1) and it was wrongly
+> dismissed as a decompiler quirk; dexdump/token checks passed because they cannot
+> see register typing. **gb7 = gb6's argv with that line restored** + two new
+> permanent build gates (dex invariant checker; jadx zero errors).
+
+One file is modified: `smali/com/valvesoftware/ValveActivity2.smali`, method
+`initNatives(Context, Intent)`. Everything else — manifest, resources, all native
+libraries, `assets/extras_dir.vpk` — is byte-identical (or resource-equivalent) to
+the stock source. `apktool.yml` tracks versionCode (now 8) / versionName `Beta v1.04-gb7`.
+
+## gb7 (current): the gb6 crash fix — argv identical to gb6
+
+```smali
+    :cond_scissor
+    new-instance p0, Ljava/lang/StringBuilder;   # <-- the line gb6 lost; gb7 restores it
+    const-string p1, "argv="
+    invoke-direct {p0, p1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+```
+
+Decompiles (jadx, clean) to:
+
+```java
+if (!strConcat.contains("r_portalscissor")) strConcat = strConcat.concat(" +r_portalscissor 0");
+Log.v("SRCAPK", "argv=" + strConcat);
+setArgs(strConcat);
+```
+
 One file is modified: `smali/com/valvesoftware/ValveActivity2.smali`, method
 `initNatives(Context, Intent)`. Everything else — manifest, resources, all native
 libraries, `assets/extras_dir.vpk` — is byte-identical (or resource-equivalent) to
 the stock source. `apktool.yml` tracks versionCode (now 7) / versionName `Beta v1.04-gb6`.
 
-## gb6 (current): gb5 + r_portalscissor 0
+## gb6 (WITHDRAWN - crashed): gb5 + r_portalscissor 0
 
 `r_portalscissor` ships at **1** in this port (upstream ASW defaults it to 0). It gates a
 `SetScissorRect()` around portal-view draws **inside the fastpath** (PortalRender.cpp
@@ -92,8 +122,8 @@ LD_LIBRARY_PATH=<sdk>/lib64 zipalign -f -p 4 gb5-unsigned.apk gb5-aligned.apk
 apksigner sign --ks ggpg0-fs9.keystore ... gb5-aligned.apk
 ```
 
-Release APK: `Portal2_Goldberg_v1.04_gb6.apk`
-SHA-256 `e1c0cd7559d04bbc6d1c7c9b4c0284be104eab04433d68d6c54cae46ce83933a`
+Release APK: `Portal2_Goldberg_v1.04_gb7.apk`
+SHA-256 `721941722a3ac12a4508b471eabed790c0d3d83b45a704e0a4a05da33ad90ea9`
 (size 42,692,544 bytes)
 
 ## History
@@ -106,7 +136,10 @@ SHA-256 `e1c0cd7559d04bbc6d1c7c9b4c0284be104eab04433d68d6c54cae46ce83933a`
 - **gb4** — netgraph proportional counter + `r_portal_fastpath 0` → **crashed on
   device** (legacy stencil path); reverted.
 - **gb5** — netgraph proportional counter + the four safe portal-cull levers; fastpath untouched.
-- **gb6** — current: gb5 + `+r_portalscissor 0`. If a model is still invisible after
-  gb6, the fix is native (ghost-creation distance gate in
-  `C_Prop_Portal::BuildPortalGhostRenderInfo`) — see
+- **gb6** — WITHDRAWN: crashed on launch (VerifyError — see header). argv was fine;
+  the smali tail was not.
+- **gb7** — current: gb6's argv, valid dex (tail restored). New permanent gates:
+  `scripts/check_dex_invariants.py` + jadx zero errors, both required to pass.
+  If a model is still invisible after gb7, the fix is native (ghost-creation distance
+  gate in `C_Prop_Portal::BuildPortalGhostRenderInfo`) — see
   [Portal2-Goldberg-NativePort](https://github.com/Kesurage/Portal2-Goldberg-NativePort).
