@@ -4,7 +4,7 @@
 
 
 # static fields
-.field static service_work:Z = false
+.field static service_work:Z
 
 
 # instance fields

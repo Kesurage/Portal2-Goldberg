@@ -414,70 +414,13 @@
 
     invoke-static {v9, p0}, Landroid/util/Log;->v(Ljava/lang/String;Ljava/lang/String;)I
 
-    # gb7: CRITICAL FIX for gb6's launch crash. gb6's scissor edit accidentally
-    # consumed the 'new-instance p0, Ljava/lang/StringBuilder;' that used to sit
-    # after :cond_ghostrec. The dex then called StringBuilder;-><init> on p0 while
-    # it held a String - invalid dex. ART's verifier rejected initNatives at class
-    # load => VerifyError => "Game crashed" on launch. jadx flagged it (ERROR
-    # count 1) and it was wrongly dismissed as a decompiler quirk. gb7 restores
-    # the new-instance after :cond_scissor; new verification gates added to the
-    # build script so this class of bug can never ship again:
-    #   (1) check_dex_invariants.py - invoke-direct <init> in non-ctor methods
-    #       must be preceded by new-instance of the same type in the same BB.
-    #   (2) jadx must complete with zero errors.
-    # The +r_portalscissor 0 argv is unchanged from gb6 - it never actually ran
-    # on device (gb6 crashed before it could).
-    # gb6 = gb5 + r_portalscissor 0. Same safe 'un-cull' class as gb5's levers - no
-    # render-path switch, so it cannot crash like gb4's fastpath 0 did.
-    # r_portalscissor ships at 1 in this port (upstream ASW default is 0). It gates a
-    # SetScissorRect() around portal-view draws INSIDE the fastpath we keep ON
-    # (DrawPortalsUsingStencils, PortalRender.cpp ~line 1159). If the clip-space ->
-    # viewport rect math is off on the mobile aspect ratio, everything drawn in the
-    # portal view - including the player ghost model - is scissored to a wrong rect
-    # and never reaches the screen. Disabling costs only a little fill.
-    # Player-side gates (m_bReadyToDraw / ShouldDraw / Util_PIP_ShouldDrawPlayer) have
-    # no cvar levers left - scissor was the last one. If a model is still invisible
-    # after gb6, the fix is native (ghost-creation distance gate in
-    # C_Prop_Portal::BuildPortalGhostRenderInfo) - see the NativePort repo.
-    #
-    # gb5: revert gb4's crash (r_portal_fastpath 0 forced the legacy DrawPortalsUsingStencils_Old
-    # path, which this GLES port never exercises => crash). fastpath stays at its default 1.
-    # Model fix now uses ONLY safe levers that stop portal-view culling of the player/ghost draws.
-    # Each token only injected if the user's own argv doesn't already mention the name.
-    #
-    # --- touch buttons (unchanged) ---
-    # touch_removebutton noclip : wall-clip button removed
-    # touch_setcommand tduck +duck : toggle-crouch -> HOLD crouch
-    #
-    # --- fps counter (gb3's cl_showfps 1 was barely visible; gb2's netgraph readout was proven readable) ---
-    # net_graph 1 : Source's inbuilt readout (fps/ping/loss/choke + graph)
-    # net_graphproportionalfont 1 : larger proportional font (gb2 had the tiny fixed one)
-    # net_graphpos 1 : right side of screen
-    # cl_showfps 0 : tiny single-line counter off
-    #
-    # --- character/other models invisible through portals: SAFE levers only ---
-    # r_PortalTestEnts 0 : stops clipping entities against portal frustums in
-    #   CClientLeafSystem::ExtractCulledRenderables (RELEASE-flagged cvar, default 1) - the
-    #   main culler that can discard player/ghost draws in portal views
-    # r_portal_use_pvs_optimization 0 : stops culling portal views when portal is outside PVS
-    # r_portal_use_complex_frustums 0 : upstream help: "View optimization, turn this off if you
-    #   get odd visual bugs" - fixes view-clip bugs (also the lever I suggested testing for gb4)
-    # r_portal_fastpath_max_ghost_recursion 4 (from 2) : deeper nested ghost draws through
-    #   portal-in-portal views
-    # r_portalscissor 0 (gb6) : portal-view scissor rect off - last safe cvar lever for the
-    #   blank-portal-view symptom on mobile aspect ratios
-    # portal_ghosts_disable 0 + r_shadows 1 + r_shadowmaxrendered 32 + r_shadowfromworldlights 1
-    #   (kept from gb3)
-    #
-    # --- perf (unchanged from gb3) ---
-    # fps_max 60 + fps_max_menu 60 + r_dynamic 0 + snd_mixahead 0.05 + engine_no_focus_sleep 0
     const-string p0, "touch_removebutton"
 
     invoke-virtual {v3, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
 
     move-result p0
 
-    if-nez p0, :cond_touchnoclip
+    if-nez p0, :cond_7
 
     const-string p0, " +touch_removebutton noclip"
 
@@ -485,14 +428,14 @@
 
     move-result-object v3
 
-    :cond_touchnoclip
+    :cond_7
     const-string p0, "touch_setcommand"
 
     invoke-virtual {v3, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
 
     move-result p0
 
-    if-nez p0, :cond_touchtduck
+    if-nez p0, :cond_8
 
     const-string p0, " +touch_setcommand tduck +duck"
 
@@ -500,44 +443,44 @@
 
     move-result-object v3
 
-    :cond_touchtduck
+    :cond_8
     const-string p0, "cl_showfps"
 
     invoke-virtual {v3, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
 
     move-result p0
 
-    if-nez p0, :cond_showfps
+    if-nez p0, :cond_9
 
-    const-string p0, " +cl_showfps 0"
+    const-string p0, " +cl_showfps 1"
 
     invoke-virtual {v3, p0}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v3
 
-    :cond_showfps
+    :cond_9
     const-string p0, "net_graph"
 
     invoke-virtual {v3, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
 
     move-result p0
 
-    if-nez p0, :cond_netgraph
+    if-nez p0, :cond_a
 
-    const-string p0, " +net_graph 1 +net_graphproportionalfont 1 +net_graphpos 1"
+    const-string p0, " +net_graph 0"
 
     invoke-virtual {v3, p0}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v3
 
-    :cond_netgraph
+    :cond_a
     const-string p0, "fps_max"
 
     invoke-virtual {v3, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
 
     move-result p0
 
-    if-nez p0, :cond_fpsmax
+    if-nez p0, :cond_b
 
     const-string p0, " +fps_max 60 +fps_max_menu 60"
 
@@ -545,14 +488,14 @@
 
     move-result-object v3
 
-    :cond_fpsmax
+    :cond_b
     const-string p0, "r_dynamic"
 
     invoke-virtual {v3, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
 
     move-result p0
 
-    if-nez p0, :cond_rdyn
+    if-nez p0, :cond_c
 
     const-string p0, " +r_dynamic 0"
 
@@ -560,14 +503,14 @@
 
     move-result-object v3
 
-    :cond_rdyn
+    :cond_c
     const-string p0, "portal_ghosts_disable"
 
     invoke-virtual {v3, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
 
     move-result p0
 
-    if-nez p0, :cond_ghosts
+    if-nez p0, :cond_d
 
     const-string p0, " +portal_ghosts_disable 0 +r_shadows 1 +r_shadowmaxrendered 32 +r_shadowfromworldlights 1"
 
@@ -575,14 +518,14 @@
 
     move-result-object v3
 
-    :cond_ghosts
+    :cond_d
     const-string p0, "snd_mixahead"
 
     invoke-virtual {v3, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
 
     move-result p0
 
-    if-nez p0, :cond_mixahead
+    if-nez p0, :cond_e
 
     const-string p0, " +snd_mixahead 0.05"
 
@@ -590,14 +533,14 @@
 
     move-result-object v3
 
-    :cond_mixahead
+    :cond_e
     const-string p0, "engine_no_focus_sleep"
 
     invoke-virtual {v3, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
 
     move-result p0
 
-    if-nez p0, :cond_nofocus
+    if-nez p0, :cond_f
 
     const-string p0, " +engine_no_focus_sleep 0"
 
@@ -605,82 +548,7 @@
 
     move-result-object v3
 
-    :cond_nofocus
-    const-string p0, "r_PortalTestEnts"
-
-    invoke-virtual {v3, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
-
-    move-result p0
-
-    if-nez p0, :cond_portaltest
-
-    const-string p0, " +r_PortalTestEnts 0"
-
-    invoke-virtual {v3, p0}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v3
-
-    :cond_portaltest
-    const-string p0, "r_portal_use_pvs_optimization"
-
-    invoke-virtual {v3, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
-
-    move-result p0
-
-    if-nez p0, :cond_pvsopt
-
-    const-string p0, " +r_portal_use_pvs_optimization 0"
-
-    invoke-virtual {v3, p0}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v3
-
-    :cond_pvsopt
-    const-string p0, "r_portal_use_complex_frustums"
-
-    invoke-virtual {v3, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
-
-    move-result p0
-
-    if-nez p0, :cond_cplxfrust
-
-    const-string p0, " +r_portal_use_complex_frustums 0"
-
-    invoke-virtual {v3, p0}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v3
-
-    :cond_cplxfrust
-    const-string p0, "r_portal_fastpath_max_ghost_recursion"
-
-    invoke-virtual {v3, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
-
-    move-result p0
-
-    if-nez p0, :cond_ghostrec
-
-    const-string p0, " +r_portal_fastpath_max_ghost_recursion 4"
-
-    invoke-virtual {v3, p0}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v3
-
-    :cond_ghostrec
-    const-string p0, "r_portalscissor"
-
-    invoke-virtual {v3, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
-
-    move-result p0
-
-    if-nez p0, :cond_scissor
-
-    const-string p0, " +r_portalscissor 0"
-
-    invoke-virtual {v3, p0}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v3
-
-    :cond_scissor
+    :cond_f
     new-instance p0, Ljava/lang/StringBuilder;
 
     const-string p1, "argv="

@@ -1,0 +1,155 @@
+Manifest-Version: 1.0
+
+Name: AndroidManifest.xml
+SHA1-Digest: 2b3cvzMyUdbv/PTpEk6g5oK4Kb4=
+
+Name: assets/extras_dir.vpk
+SHA1-Digest: 68vYfTIYPjE5ixrofTrJmIPpahU=
+
+Name: classes.dex
+SHA1-Digest: avZXqgSHRiwc2Xc5YIFyzQOvHO8=
+
+Name: lib/arm64-v8a/libSDL2.so
+SHA1-Digest: f5x7yomtX6qh5P/jkC/a9kScUYg=
+
+Name: lib/arm64-v8a/libServerBrowser.so
+SHA1-Digest: 4Hipv1sFs9Xix8fGIqZFDpwtqTk=
+
+Name: lib/arm64-v8a/libavcodec.so
+SHA1-Digest: XRLeVd5gkLvzEjkRSUOUYXYPZHw=
+
+Name: lib/arm64-v8a/libavdevice.so
+SHA1-Digest: 4f2gGC+5Q1Ey43mtnGg46EXZe/M=
+
+Name: lib/arm64-v8a/libavfilter.so
+SHA1-Digest: v/kThy7GZlFa1+qCLa9lAOK/Vwo=
+
+Name: lib/arm64-v8a/libavformat.so
+SHA1-Digest: DTL1HcD8jlKzyvIyZmFgghQnsWI=
+
+Name: lib/arm64-v8a/libavutil.so
+SHA1-Digest: 2BYaoHZPydDUx0dJm9qpgQHIjp8=
+
+Name: lib/arm64-v8a/libc++_shared.so
+SHA1-Digest: 5P3UW8jGpU/aopVYJpp+pW2iyAQ=
+
+Name: lib/arm64-v8a/libclient.so
+SHA1-Digest: iNYKdku9P0iPAAiJbuTxbrc89S0=
+
+Name: lib/arm64-v8a/libdatacache.so
+SHA1-Digest: A9W1vvDet4k+zutuEOIwdKmugZI=
+
+Name: lib/arm64-v8a/libengine.so
+SHA1-Digest: Z3Bz8+7L2wjbh1T6KiTCfEzrN58=
+
+Name: lib/arm64-v8a/libfilesystem_stdio.so
+SHA1-Digest: 7Bz3xmwUhaBKW2iH2khOFzDMw2Y=
+
+Name: lib/arm64-v8a/libinputsystem.so
+SHA1-Digest: nKfB+e3i6OcYpMz6hjJFeSosOMg=
+
+Name: lib/arm64-v8a/liblauncher.so
+SHA1-Digest: IcVFNEoZmgtEveCeD9fnZxh0Ykk=
+
+Name: lib/arm64-v8a/liblocalize.so
+SHA1-Digest: 6Gf57sb5o868tQa3/lHbpZrwVSI=
+
+Name: lib/arm64-v8a/libmatchmaking.so
+SHA1-Digest: hP4M65r6UvNC/wnup7ZI+IyFe/w=
+
+Name: lib/arm64-v8a/libmaterialsystem.so
+SHA1-Digest: H1NQWHAg+iDXtFxd4g2NTmHTdBs=
+
+Name: lib/arm64-v8a/libscenefilecache.so
+SHA1-Digest: oesdEeTeWRL90fJ++Bbk0jVGo9U=
+
+Name: lib/arm64-v8a/libserver.so
+SHA1-Digest: iZdpBbGIHsCsGuyD5e+rGI0PRP4=
+
+Name: lib/arm64-v8a/libshaderapidx9.so
+SHA1-Digest: rzOM+w3bDZBpnTZqv67MjFSthNc=
+
+Name: lib/arm64-v8a/libsoundemittersystem.so
+SHA1-Digest: GTL4mgDkyfzouQEO0r77KhzeHgQ=
+
+Name: lib/arm64-v8a/libstdshader_dx9.so
+SHA1-Digest: uIR1pMXLrkI6sknWGDrmkAZOSTc=
+
+Name: lib/arm64-v8a/libsteam_api.so
+SHA1-Digest: HQP/jHsMvfk3h0UW+ODyxrpDs0E=
+
+Name: lib/arm64-v8a/libstudiorender.so
+SHA1-Digest: GmIw9CQ24PsQ7G2QTGPId34pSlE=
+
+Name: lib/arm64-v8a/libswresample.so
+SHA1-Digest: +nxXHoYrr6Ksrehmn8hwNKznTmo=
+
+Name: lib/arm64-v8a/libswscale.so
+SHA1-Digest: 9Yzust8dmEqLp9gZz1eeTGhWQoA=
+
+Name: lib/arm64-v8a/libtier0.so
+SHA1-Digest: 76mLBWfMOLoRGhGQJeTbmisuFtw=
+
+Name: lib/arm64-v8a/libtogl.so
+SHA1-Digest: Wcv2ekOa1fyca6ELCE+Z6y/6rYU=
+
+Name: lib/arm64-v8a/libvalve_avi.so
+SHA1-Digest: aA6CAdtKuO2RbZFcaqwxQPX3cFI=
+
+Name: lib/arm64-v8a/libvaudio_minimp3.so
+SHA1-Digest: SWUnRxxl1AvJ8tP91zQvapXYqfY=
+
+Name: lib/arm64-v8a/libvgui2.so
+SHA1-Digest: vWbN/8a8nYzqY2onbG8IyGu/WQg=
+
+Name: lib/arm64-v8a/libvguimatsurface.so
+SHA1-Digest: g5QrXDqFp4Gtv4pBjrLeuy1/CEE=
+
+Name: lib/arm64-v8a/libvphysics.so
+SHA1-Digest: 6/VpjIDb0/GYykEwqEjPMWi841Y=
+
+Name: lib/arm64-v8a/libvscript.so
+SHA1-Digest: z2A6Tq4BbyN1G9/kYH/zzotvC+c=
+
+Name: lib/arm64-v8a/libvstdlib.so
+SHA1-Digest: 1SJmT2KsXiWVjeyG7QcJBL/NMlo=
+
+Name: res/drawable-hdpi/ic_launcher.png
+SHA1-Digest: 9uzgUnho+C1FVihqP1vJQcaaeAg=
+
+Name: res/drawable-xhdpi/ic_launcher.png
+SHA1-Digest: yT9ebDier5DlN5TyqNSk8K4FVQk=
+
+Name: res/drawable-xxhdpi/ic_launcher.png
+SHA1-Digest: Yr5cLzzFspKUulViJEjWNuNJBWY=
+
+Name: res/drawable-xxxhdpi/ic_launcher.png
+SHA1-Digest: gncKkpQao5gC1KC+hWgiLPFBnow=
+
+Name: res/drawable/folder.png
+SHA1-Digest: s+WCuqZgSWrs50EnMHParMONHBI=
+
+Name: res/drawable/ic_launcher.png
+SHA1-Digest: z+T8FO93Irz3ye8wRE557KgjNHo=
+
+Name: res/layout-v21/activity_launcher.xml
+SHA1-Digest: QsaCB7HQx4CeHdgfok72nKaJm0A=
+
+Name: res/layout/activity_directory_choice.xml
+SHA1-Digest: q36zI6Vk8CkX4nbaKpa+CT2IihU=
+
+Name: res/layout/activity_launcher.xml
+SHA1-Digest: ELpg7CyPQ+xLhtSuI5PqtyBtcLM=
+
+Name: res/layout/directory.xml
+SHA1-Digest: skvKCBJ56s5PowqrHHvrqFjyNR4=
+
+Name: res/layout/spinner_item_v8.xml
+SHA1-Digest: HVTsxk0JV+BBSoyzlA1AePECV3U=
+
+Name: res/layout/update_notify.xml
+SHA1-Digest: lj2cOFDeK+1A8OkHtJ1YXj7LlG0=
+
+Name: resources.arsc
+SHA1-Digest: 05akvM5hhlJF4VnMVdhXU6eXMH8=
+
